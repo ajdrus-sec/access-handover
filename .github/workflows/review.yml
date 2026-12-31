@@ -1,0 +1,35 @@
+name: Access review
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  transfer:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the graph, sample report and exit codes
+        run: python -m unittest -v
+      - name: Check that the shared change is blocked
+        shell: pwsh
+        run: |
+          pwsh -NoProfile -File ./Test-Transfer.ps1 -Proposal shared
+          if ($LASTEXITCODE -ne 1) { throw 'Expected a policy rejection' }
+          exit 0
+      - name: Rehearse transfer and rollback
+        shell: pwsh
+        run: |
+          $review = python review.py transfer.json --check transfer
+          if ($LASTEXITCODE -ne 0) { throw 'Unexpected differences' }
+          $review | Out-File $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+          $ticket = ./Test-Transfer.ps1 -Proposal transfer
+          if (-not ($ticket -match 'Rollback verified')) {
+              throw 'No confirmation of rollback'
+          }
+          $ticket | Out-File $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
