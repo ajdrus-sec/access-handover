@@ -1,0 +1,39 @@
+{
+  "ticket": "CHG-014",
+  "users": {
+    "elin": ["packing", "relief", "quality"],
+    "omar": ["packing"],
+    "liv": ["quality"],
+    "kim": ["relief"]
+  },
+  "groups": {
+    "packing": ["line-team"],
+    "relief": ["label-editors", "staff"],
+    "quality": ["inspection", "staff"],
+    "line-team": ["label-editors", "staff"],
+    "label-editors": [],
+    "inspection": [],
+    "staff": []
+  },
+  "grants": {
+    "staff": ["handover.read"],
+    "label-editors": ["labels.edit"],
+    "inspection": ["samples.record"]
+  },
+  "approved": {
+    "elin": ["handover.read", "samples.record"],
+    "omar": ["handover.read", "labels.edit"],
+    "liv": ["handover.read", "samples.record"],
+    "kim": ["handover.read", "labels.edit"]
+  },
+  "proposals": {
+    "shared": {
+      "remove": [["line-team", "label-editors"], ["relief", "label-editors"]],
+      "add": []
+    },
+    "transfer": {
+      "remove": [["elin", "packing"], ["elin", "relief"]],
+      "add": []
+    }
+  }
+}
